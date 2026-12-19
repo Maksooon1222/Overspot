@@ -1,0 +1,5 @@
+Spotify and the Spotify logo are trademarks of Spotify AB.
+The Spotify button uses the official white full logo to identify and open Spotify.
+Source: https://developer.spotify.com/images/guidelines/design/2024-spotify-full-logo.zip
+Design guidelines: https://developer.spotify.com/documentation/design
+Overspot is an independent utility and is not affiliated with Spotify.

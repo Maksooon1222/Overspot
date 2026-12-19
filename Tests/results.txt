@@ -1,0 +1,143 @@
+OK Store package
+OK desktop path
+OK desktop name
+OK other player
+OK not a substring
+OK helper is not the player
+OK missing AUMID
+OK prefer explicit pause
+OK toggle fallback
+OK explicit play
+OK disabled next
+OK enabled previous
+OK disabled seek
+OK offline controls
+OK finite timeline
+OK start offset, timestamp and rate
+OK pause freezes position
+OK normal speed when rate missing
+OK future timestamp
+OK end clamp
+OK invalid position
+OK unknown duration
+OK infinite stream
+OK GSMTC absolute ticks
+OK range bounds
+OK limited seek range
+OK zero seek range
+OK invalid input
+OK time labels
+OK default centered
+OK unplug display
+OK negative coordinates
+OK 200 percent scale
+OK expand near taskbar
+OK settings bounds
+OK safe defaults
+OK offline notice survives compact settings
+OK idle and absent are distinct
+OK paused track keeps its data
+OK missing metadata
+OK GSMTC failure
+OK no empty timeline row
+OK fit on small display
+OK preserve ordinary DPI and user scale
+OK expanded background click does nothing
+OK compact click expands
+OK drag does not expand
+OK full card height
+OK appearance without music
+OK volume without timeline
+OK Spotify session
+OK do not affect another process
+OK do not affect system audio
+OK do not change shared sessions
+OK discard expired sessions
+OK offline mixer
+OK unique paused session
+OK ambiguous dormant sessions
+OK prefer active sessions
+OK clamp volume
+OK volume round trip
+OK no writes on refresh
+OK custom appearance
+OK invalid color fallback
+OK eight colors
+OK default transparency 12 percent
+OK white thumb center
+OK captured drag outside rail
+OK thumb center at endpoints
+OK ignore invalid coordinates
+OK read-only timeline has no thumb
+OK clamp preview to minimum
+OK clamp preview to maximum
+OK monotonic drag with allowed targets
+OK ignore removed effects and keep old appearance
+OK noise floor stays still
+OK invalid samples ignored
+OK compact bars follow sound at 70 BPM
+OK compact bars follow sound at 100 BPM
+OK compact bars follow sound at 145 BPM
+OK manual theme is default
+OK automatic color preserves the manual swatch on restart
+OK missing or transparent cover uses fallback
+OK new art changes dominant hue
+OK gradient tapers toward bottom
+OK bright neutral art stays legible
+OK black cover stays dark
+OK all four bars move with one accent
+OK equalizer bars respond at different speeds
+OK all motion settles in silence
+OK bars remain in bounds
+OK cover has no shake transforms
+OK close, hide and collapse use the same button styling
+OK music note centered
+OK equalizer, art color and transparency retained
+OK effect layers and both removed settings are absent
+OK palette resized without a blank row
+OK maximum height matches expanded window
+OK volume drag enabled when audible
+OK volume drag blocked while muted
+OK mute wins over queued slider adjustment
+OK failed unmute keeps level locked
+OK user can drag again after unmute
+OK unmute alone preserves existing volume
+OK polls never change volume
+OK slider zero is distinct from speaker mute
+OK mute button remains separate from the disabled slider
+OK seconds continue between sparse updates
+OK continuous position throughout three-second gap
+OK same snapshot and system time change do not restart clock
+OK first three-second tick stays aligned
+OK small backward discrepancy is absorbed without a backwards jump
+OK pause freezes a stale sample at the displayed time
+OK resume excludes paused time
+OK large forward seek is immediate
+OK backward seek is immediate
+OK explicit short seek skips smoothing
+OK new song with same duration resets the clock
+OK position stays at the end until track changes
+OK absent timeline clears clock
+OK valid playback rate honored
+OK invalid speed 0 defaults to normal
+OK invalid speed -2 defaults to normal
+OK invalid speed NaN defaults to normal
+OK invalid speed Infinity defaults to normal
+OK stale timestamp re-anchors at observed position
+OK press at 70 then drag to 30: volume
+OK clamp captured pointer outside: volume
+OK all integer values reachable: volume
+OK press at 70 then drag to 30: transparency
+OK clamp captured pointer outside: transparency
+OK all integer values reachable: transparency
+OK invalid rail geometry
+OK repeat logo click minimizes foreground player
+OK first logo click raises background player
+OK minimized player is restored
+OK tray open command never minimizes
+OK filter non-player window classes
+OK tray-hidden Spotify fallback
+OK do not force exit with a visible player or prompt
+OK no exit fallback for other executables or unknown paths
+OK pause/resume with a changed timestamp and unchanged position
+142 checks passed

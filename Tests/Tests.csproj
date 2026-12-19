@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Overspot/Media/Rules.cs" Link="Rules.cs"/>
+    <Compile Include="../Overspot/SystemIntegration/Placement.cs" Link="Placement.cs"/>
+    <Compile Include="../Overspot/Storage/Settings.cs" Link="Settings.cs"/>
+    <Compile Include="../Overspot/UI/Presentation.cs" Link="Presentation.cs"/>
+    <Compile Include="../Overspot/Media/MixerRules.cs" Link="MixerRules.cs"/>
+    <Compile Include="../Overspot/Media/PulseEnvelope.cs" Link="PulseEnvelope.cs"/>
+    <Compile Include="../Overspot/UI/ArtworkColor.cs" Link="ArtworkColor.cs"/>
+    <Compile Include="../Overspot/Media/PlaybackClock.cs" Link="PlaybackClock.cs"/>
+    <Compile Include="../Overspot/SystemIntegration/WindowRules.cs" Link="WindowRules.cs"/>
+    <EmbeddedResource Include="../Overspot/UI/Island.xaml" LogicalName="Island.xaml"/>
+  </ItemGroup>
+</Project>
