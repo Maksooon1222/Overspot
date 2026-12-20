@@ -44,7 +44,7 @@ public partial class Island
             var swatch = new Button
             {
                 Width = 27, Height = 27, Margin = new Thickness(0, 0, 7, 0),
-                ToolTip = name, Tag = value, Background = Solid(value)
+                ToolTip = Lang.Get(name), Tag = value, Background = Solid(value)
             };
             swatch.Click += (_, _) => SelectColor(value, settings.Opacity);
             Swatches.Children.Add(swatch);
@@ -123,7 +123,7 @@ public partial class Island
         saveDelay.Stop();
         if (!savePending) return;
         savePending = false;
-        if (!settings.Save()) Notify("Не удалось сохранить оформление");
+        if (!settings.Save()) Notify(Lang.Get("ThemeError"));
     }
 
     private void ShowAppearance()
@@ -142,7 +142,8 @@ public partial class Island
             ColorSample.Fill = artwork is { } preview
                 ? new SolidColorBrush(Color.FromRgb(preview.Top.R, preview.Top.G, preview.Top.B))
                 : Brushes.Transparent;
-            bool light = settings.Opacity < .55 || (bg.R * .2126 + bg.G * .7152 + bg.B * .0722) < 150;
+            menuDark = (bg.R * .2126 + bg.G * .7152 + bg.B * .0722) < 150;
+            bool light = settings.Opacity < .55 || menuDark;
             bool animate = Motion && IsVisible && lightText == light;
             Transition(topColor, bg, animate);
             Transition(bottomColor, bottom, animate);
@@ -153,12 +154,13 @@ public partial class Island
                 var secondary = light ? (Brush)FindResource("subtle") : Solid("#252833");
                 var accent = light ? (Brush)FindResource("mint") : Solid("#004538");
                 TitleSmall.Foreground = TitleFull.Foreground = LevelText.Foreground = AlphaText.Foreground =
-                    AlphaLabel.Foreground = AutoLabel.Foreground = text;
+                    LanguageLabel.Foreground = AlphaLabel.Foreground = AutoLabel.Foreground = text;
                 ArtistFull.Foreground = ArtistSmall.Foreground = Elapsed.Foreground = Duration.Foreground = secondary;
                 PlayingIcon.Foreground = PauseMark.Fill = StatusText.Foreground = ProgressFill.Background = accent;
                 foreach (var b in new[] { MuteButton, HideButton, CollapseButton, ExitButton, ThemeButton, ResetButton,
                                            PrevLarge, NextLarge, PrevSmall, NextSmall })
                     b.Background = light ? new SolidColorBrush(Color.FromArgb(22, 255, 255, 255)) : new SolidColorBrush(Color.FromArgb(155, 15, 20, 27));
+                PaintLibrary();
                 Resources["sliderFill"] = accent;
             }
             Glass.Opacity = settings.Opacity;
@@ -183,6 +185,7 @@ public partial class Island
 
     private void ThemeClick(object sender, RoutedEventArgs e)
     {
+        CloseLists();
         editing = !editing;
         UpdateRows();
     }
@@ -216,7 +219,7 @@ public partial class Island
     {
         muted = value;
         Speaker.Data = (Geometry)FindResource(value ? "silent" : "sound");
-        MuteButton.ToolTip = value ? "Включить звук Spotify" : "Выключить звук Spotify";
+        MuteButton.ToolTip = value ? Lang.Get("Unmute") : Lang.Get("Mute");
         if (value && VolumeSlider.IsMouseCaptured) VolumeSlider.ReleaseMouseCapture();
         VolumeSlider.IsEnabled = !value;
         VolumeSlider.IsHitTestVisible = !value;

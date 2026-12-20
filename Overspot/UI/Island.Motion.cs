@@ -27,7 +27,7 @@ public partial class Island
 
     private void SyncBars()
     {
-        if (!IsVisible || !model.Playing || !Motion || IsExpanded || !settings.ShowArtist)
+        if (!Presented || !model.Playing || !Motion || IsExpanded || !settings.ShowArtist)
         {
             StopBars();
             return;
@@ -67,7 +67,7 @@ public partial class Island
     private void RefreshSwitch()
     {
         SetSwitch(ColorToggle, ColorDot, settings.AutoColor);
-        ColorToggle.ToolTip = settings.AutoColor ? "Вернуть выбранный цвет" : "Подбирать фон по обложке";
+        ColorToggle.ToolTip = settings.AutoColor ? Lang.Get("ManualColor") : Lang.Get("AutoTip");
     }
 
     private void SetSwitch(Button button, TranslateTransform dot, bool on)
@@ -87,6 +87,7 @@ public partial class Island
 
     private void PressButton(object sender, MouseButtonEventArgs e)
     {
+        if (Motion && sender is Button { IsEnabled: true, Content: SaveGlyph glyph }) { glyph.Press(); return; }
         if (!Motion || sender is not Button button || !button.IsEnabled ||
             button.Template.FindName("PressFace", button) is not Grid face) return;
         if (face.RenderTransform is not ScaleTransform zoom || zoom.IsFrozen)

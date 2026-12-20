@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using System;
 using System.Drawing;
 using System.Linq;
@@ -63,19 +64,19 @@ Check(settings.Startup == Mode.Compact && settings.Hotkey == "Ctrl+Alt+O", "safe
 var missing = Presentation.Create(State.Offline, "", "", false);
 var idle = Presentation.Create(State.Idle, "", "", true);
 var paused = Presentation.Create(State.Paused, "Track", "Artist", true);
-Check(missing.ShowSubtitle && missing.Subtitle == "Spotify не запущен", "offline notice survives compact settings");
+Check(missing.ShowSubtitle && missing.Subtitle == "Spotify is not running", "offline notice survives compact settings");
 Check(idle.Status != missing.Status && idle.Title == "Spotify", "idle and absent are distinct");
-Check(paused.Title == "Track" && paused.Subtitle == "Artist" && paused.Status == "На паузе", "paused track keeps its data");
-Check(Presentation.Create(State.Playing, "", "", true).Title == "Без названия", "missing metadata");
+Check(paused.Title == "Track" && paused.Subtitle == "Artist" && paused.Status == "Paused", "paused track keeps its data");
+Check(Presentation.Create(State.Playing, "", "", true).Title == "Untitled", "missing metadata");
 Check(Presentation.Create(State.Unavailable, "", "", true).Title == "Spotify", "GSMTC failure");
 Check(Presentation.Height(true, false) < Presentation.Height(true, true), "no empty timeline row");
-Check(Placement.Fit(new Rectangle(0, 0, 1024, 600), 2, 2) == 600d/468, "fit on small display");
+Check(Placement.Fit(new Rectangle(0, 0, 1024, 600), 2, 2) == 600d/508, "fit on small display");
 Check(Placement.Fit(primary, 1.5, 1.25) == 1.875, "preserve ordinary DPI and user scale");
 Check(!Presentation.OpenOnClick(true, true), "expanded background click does nothing");
 Check(Presentation.OpenOnClick(false, true), "compact click expands");
 Check(!Presentation.OpenOnClick(false, false), "drag does not expand");
-Check(Presentation.Height(true, true, true, true) == 468, "full card height");
-Check(Presentation.Height(false, false, false, true) == 324, "appearance without music");
+Check(Presentation.Height(true, true, true, true) == 508, "full card height");
+Check(Presentation.Height(false, false, false, true) == 364, "appearance without music");
 Check(Presentation.Height(true, false, true) == 296, "volume without timeline");
 var ids = new HashSet<uint> { 51, 52 };
 Check(MixerRules.IsTarget(0, 51, 1, ids), "Spotify session");
@@ -176,7 +177,7 @@ Check(!new[]{"PulseHalo","PulseReflection","PulseToggle","IntensitySlider","Inte
     "effect layers and both removed settings are absent");
 var panel = parts["ThemePanel"];
 var rows = panel.Descendants().Where(n=>n.Name.LocalName=="RowDefinition").ToArray();
-Check(rows.Length==4 && rows.Sum(row=>(int)row.Attribute("Height")!)==(int)panel.Attribute("Height")!,
+Check(rows.Length==5 && rows.Sum(row=>(int)row.Attribute("Height")!)==(int)panel.Attribute("Height")!,
     "palette resized without a blank row");
 Check((int)parts["Expanded"].Attribute("Height")! == Presentation.Height(true,true,true,true),
     "maximum height matches expanded window");
@@ -235,8 +236,8 @@ foreach (var (min,max,name) in new[] {(0,100,"volume"), (0,90,"transparency")})
     Check(Enumerable.Range(min,max-min+1).All(i => At((i-min)/(double)(max-min)) == i), $"all integer values reachable: {name}");
 }
 Check(SliderRail.Value(double.NaN, 20, 0, 100) == null && SliderRail.Value(12, 14, 0, 90)==null, "invalid rail geometry");
-Check(WindowRules.Minimize(true,true,false), "repeat logo click minimizes foreground player");
-Check(!WindowRules.Minimize(true,false,false), "first logo click raises background player");
+Check(WindowRules.Minimize(true,true,false), "visible Spotify minimizes even when Overspot has focus");
+Check(!WindowRules.Minimize(true,false,false), "hidden player must be restored");
 Check(!WindowRules.Minimize(true,true,true), "minimized player is restored");
 Check(!WindowRules.Minimize(false,true,false), "tray open command never minimizes");
 Check(WindowRules.PlayerClass("Chrome_WidgetWin_0") && WindowRules.PlayerClass("SpotifyMainWindow") && !WindowRules.PlayerClass("MessageWindow"), "filter non-player window classes");
@@ -249,4 +250,70 @@ clock.Update(sparse, true, S(0), now, reset:true);
 clock.Update(sparse with {Updated=now.AddSeconds(2)}, false, S(2), now.AddSeconds(2));
 clock.Update(sparse with {Updated=now.AddSeconds(9)}, true, S(9), now.AddSeconds(9));
 Check(clock.Read(S(10))==S(13), "pause/resume with a changed timestamp and unchanged position");
+Check((bool)ui.Root!.Attribute("ShowInTaskbar")! && (string?)ui.Root.Attribute("ResizeMode")=="CanMinimize",
+    "taskbar window can minimize");
+Check(parts.ContainsKey("SaveSmall") && parts.ContainsKey("SaveFull") && parts.ContainsKey("PlaylistPanel"),
+    "both island sizes include playlist actions");
+Check(parts["MissingArt"].Attribute("Margin")?.Value == "-1.689,0.255,1.689,-0.255", "optical note alignment");
+SpotifyChecks.Run(Check).GetAwaiter().GetResult();
+ConnectionChecks.Run(Check).GetAwaiter().GetResult();
+Check(new Settings().English && System.Text.Json.JsonSerializer.Deserialize<Settings>("{}")!.English,
+    "English on first start and with old preferences");
+var config = new Settings { English = false, ShowArtist = false, Opacity = .7, Scale = 1.5 };
+var restored = System.Text.Json.JsonSerializer.Deserialize<Settings>(System.Text.Json.JsonSerializer.Serialize(config))!;
+Check(!restored.English && !restored.ShowArtist && restored.Opacity == .7 && restored.Scale == 1.5, "language stored alongside original preferences");
+using var loginStream = typeof(Program).Assembly.GetManifestResourceStream("ConnectSpotify.xaml")!;
+var connectUi = System.Xml.Linq.XDocument.Load(loginStream);
+var references = ui.Descendants().Concat(connectUi.Descendants()).Attributes()
+    .Select(a=>a.Value).Where(s=>s.StartsWith("{DynamicResource ui.")).Select(s=>s[20..^1]).ToArray();
+foreach (bool en in new[] { true,false })
+{
+    Lang.Code = en ? "en" : "ru";
+    Check(references.Length>25 && references.Concat(Lang.Keys).All(k=>!string.IsNullOrWhiteSpace(Lang.Get(k))), $"all localized XAML references resolve (EN={en})");
+    Check(Settings.Colors.All(p=>Lang.Get(p.Name).Length>0), $"color names available (EN={en})");
+    Check(Presentation.Create(State.Offline,"","",true).Subtitle==(en?"Spotify is not running":"Spotify не запущен"), $"startup status (EN={en})");
+    var music = Presentation.Create(State.Playing,"Готово","Artist",true);
+    Check(music.Title=="Готово" && music.Subtitle=="Artist" && music.Status==(en?"Now playing":"Сейчас играет"), $"metadata preserved, status localized (EN={en})");
+}
+Check(!parts.ContainsKey("StartLanguage") && !parts.ContainsKey("ExpandedLanguage") && parts.ContainsKey("USFlag") && parts.ContainsKey("RUFlag"),
+"flags only in personalization");
+Check(parts["SaveSmall"].ElementsBeforeSelf().Last()==parts["NextSmall"] && parts["SaveFull"].ElementsBeforeSelf().Last()==parts["NextLarge"],
+    "rightmost save controls follow Next in both layouts");
+Check(parts["PlaylistPanel"].Parent==parts["ListsPopup"] && parts["ListsPopup"].Name.LocalName=="Popup",
+    "playlist popup independent of main island dimensions");
+Check((string?)ui.Root.Attribute("Icon")=="pack://application:,,,/Overspot.ico" && (bool)ui.Root.Attribute("Topmost")! &&
+    !(bool)connectUi.Root!.Attribute("ShowInTaskbar")!, "branded topmost main window and no secondary taskbar button");
+var margin = parts["MissingArt"].Attribute("Margin")!.Value.Split(',').Select(x=>double.Parse(x,System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+var monitors = new[] { new Rectangle(0,0,1366,728), new Rectangle(0,0,1920,1040), new Rectangle(-2560,0,2560,1400), new Rectangle(0,0,3840,2100) };
+foreach (var dpiFactor in new[] { 1d,1.25,1.5,1.75,2,2.5 })
+{
+    bool fit = true;
+    foreach (var screen in monitors)
+    foreach (var scaleFactor in new[] { .75,.9,1,1.1,1.25,1.5,1.75,2 })
+    {
+        var ratio = Placement.Fit(screen,dpiFactor,scaleFactor);
+        // Area centroid of the unchanged quadratic/cubic note path in its 22 DIP viewport.
+        fit &= Math.Abs((12.688755+(margin[0]-margin[2])/2-11)*ratio)<.01 &&
+               Math.Abs((10.744658+(margin[1]-margin[3])/2-11)*ratio)<.01 &&
+               362*ratio <= screen.Width+.01 && 508*ratio <= screen.Height+.01;
+    }
+    Check(fit,$"optical center and work areas at {dpiFactor:P0} DPI, four resolutions and eight scales");
+}
+Check(66+118 <= 362-10-(36+42+14+36+4+32) && 88+46+58+36+46+14+46 < 362,
+    "compact title and both control groups have horizontal clearance");
+Check(missing.Title=="Overspot", "startup heading when Spotify is not running");
+Check(restored.Locale=="ru" && new Settings().Locale=="en","old preferences migrate and default to English");
+var flags = new[] {"USFlag","RUFlag","ESFlag","FRFlag","ITFlag"}.Select(n=>parts[n]).ToArray();
+Check(flags.All(f=>f.Parent==flags[0].Parent && (int)f.Attribute("Width")! ==38 && (int)f.Attribute("Height")! ==32 && (string?)f.Attribute("Click")=="PickLanguage")
+    && (string?)flags[0].Parent!.Attribute("Orientation")=="Horizontal","five equally sized flags in one row");
+foreach (string code in new[] {"en","ru","es","fr","it"})
+{
+    Lang.Code = code;
+    var localized = System.Text.Json.JsonSerializer.Deserialize<Settings>(System.Text.Json.JsonSerializer.Serialize(new Settings {Language = code}))!;
+    Check(localized.Locale==code && references.Concat(Lang.Keys).All(k=>Lang.Get(k).Trim().Length>0),$"{code} resources, persisted language and XAML keys");
+    Check(Presentation.Create(State.Playing,"Titre","ABC",true).Title=="Titre" && Presentation.Create(State.Offline,"","",true).Title=="Overspot",$"{code} metadata and startup title");
+}
+Check(parts["LikedTitle"].Parent==parts["LikedRow"].Parent && parts["LikedRow"].Descendants().Single().Name.LocalName=="SaveGlyph","only the saved icon is inside the liked action");
+Check((int)parts["SaveFull"].Attribute("Width")! == 46 && (int)parts["MarkFull"].Attribute("Width")! ==23,"smaller glyph inside unchanged hit area");
+Check(parts["Transport"].Elements().Count()==4 && parts["Transport"].Elements().First()==parts["PrevLarge"] && (int)parts["Transport"].Attribute("Canvas.Left")! ==88,"transport controls retain position");
 Console.WriteLine($"{count} checks passed");

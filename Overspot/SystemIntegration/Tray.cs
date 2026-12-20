@@ -36,7 +36,7 @@ internal sealed class Tray : IDisposable
     private void Save()
     {
         island.ApplySettings();
-        if (!settings.Save()) Alert("Не удалось сохранить настройки");
+        if (!settings.Save()) Alert(Lang.Get("SettingsError"));
     }
     private static ToolStripMenuItem Item(string name, Action run, bool check = false) =>
         new(name, null, (_, _) => run()) { Checked = check };
@@ -55,62 +55,69 @@ internal sealed class Tray : IDisposable
             old.Dispose();
         }
         var items = menu.Items;
-        var show = Item(island.IsVisible ? "Скрыть" : "Показать", toggle);
+        var show = Item(island.Presented ? Lang.Get("Hide") : Lang.Get("Show"), toggle);
         show.ShortcutKeyDisplayString = keys.Current ?? "";
         items.Add(show);
-        items.Add(Item(island.IsExpanded ? "Свернуть" : "Развернуть", () =>
+        items.Add(Item(island.IsExpanded ? Lang.Get("Collapse") : Lang.Get("Expand"), () =>
         {
             island.Expand(!island.IsExpanded);
-            if (!island.IsVisible) toggle();
+            if (!island.Presented) toggle();
         }));
-        items.Add(Item("Открыть Spotify", () =>
+        items.Add(Item(Lang.Get("OpenSpotify"), () =>
         {
-            if (!WindowsShell.OpenSpotify(settings.SpotifyPath)) Alert("Не удалось открыть Spotify");
+            if (!WindowsShell.OpenSpotify(settings.SpotifyPath)) Alert(Lang.Get("OpenError"));
+        }));
+        if (island.SpotifyConnected)
+            items.Add(Item(Lang.Get("Disconnect"), island.DisconnectSpotify));
+        else items.Add(Item(Lang.Get("Setup"), () =>
+        {
+            if (!island.Presented) toggle();
+            island.SetupSpotify();
         }));
         foreach (var (cmd, name) in new[] {
-            (Command.Previous, "Предыдущий трек"),
-            (Command.PlayPause, Model.Playing ? "Пауза" : "Воспроизвести"),
-            (Command.Next, "Следующий трек") })
+            (Command.Previous, Lang.Get("Previous")),
+            (Command.PlayPause, Model.Playing ? Lang.Get("Pause") : Lang.Get("Play")),
+            (Command.Next, Lang.Get("Next")) })
         {
             if (Model.Allows(cmd)) items.Add(Item(name, () => command(cmd)));
         }
         items.Add(new ToolStripSeparator());
-        var start = Sub("При запуске");
+        var start = Sub(Lang.Get("Startup"));
         foreach (var (mode, text) in new[] {
-            (Mode.Compact, "Компактно"), (Mode.Expanded, "Развёрнуто"), (Mode.Hidden, "В трее") })
+            (Mode.Compact, Lang.Get("Compact")), (Mode.Expanded, Lang.Get("Expanded")), (Mode.Hidden, Lang.Get("Tray")) })
             start.DropDownItems.Add(Item(text, () => { settings.Startup = mode; Save(); }, settings.Startup == mode));
         start.DropDownItems.Add(new ToolStripSeparator());
-        start.DropDownItems.Add(Item("Запускать вместе с Windows", () =>
+        start.DropDownItems.Add(Item(Lang.Get("Autostart"), () =>
         {
             if (WindowsShell.SetLogin(!settings.RunAtLogin)) { settings.RunAtLogin = !settings.RunAtLogin; Save(); }
-            else Alert("Windows не разрешила изменить автозапуск");
+            else Alert(Lang.Get("AutostartDenied"));
         }, settings.RunAtLogin));
 
-        var hotkeys = Sub("Показать или скрыть");
+        var hotkeys = Sub(Lang.Get("Toggle"));
         foreach (var key in new[] { "Ctrl+Alt+O", "Ctrl+Alt+S", "Ctrl+Shift+Space", "Alt+Shift+O", "Ctrl+Alt+F9" })
             hotkeys.DropDownItems.Add(Item(key, () =>
             {
-                if (!keys.Register(key)) { Alert("Сочетание занято. Выберите другое."); return; }
+                if (!keys.Register(key)) { Alert(Lang.Get("InUse")); return; }
                 settings.Hotkey = key;
                 Save();
             }, keys.Current == key));
-        var appearance = Sub("Оформление");
-        appearance.DropDownItems.Add(Item("Анимации", () => { settings.Animations = !settings.Animations; Save(); }, settings.Animations));
-        appearance.DropDownItems.Add(Item("Исполнитель в компактном режиме", () => { settings.ShowArtist = !settings.ShowArtist; Save(); }, settings.ShowArtist));
-        var scale = new ToolStripMenuItem("Масштаб");
+        var appearance = Sub(Lang.Get("Appearance"));
+        appearance.DropDownItems.Add(Item(Lang.Get("Motion"), () => { settings.Animations = !settings.Animations; Save(); }, settings.Animations));
+        appearance.DropDownItems.Add(Item(Lang.Get("CompactArtist"), () => { settings.ShowArtist = !settings.ShowArtist; Save(); }, settings.ShowArtist));
+        var scale = new ToolStripMenuItem(Lang.Get("Scale"));
         foreach (var n in new[] { 75, 90, 100, 110, 125, 150, 175, 200 })
             scale.DropDownItems.Add(Item(n + " %", () => { settings.Scale = n / 100d; Save(); }, settings.Scale == n / 100d));
         appearance.DropDownItems.Add(scale);
-        var opacity = new ToolStripMenuItem("Прозрачность фона");
+        var opacity = new ToolStripMenuItem(Lang.Get("BackgroundOpacity"));
         foreach (var n in new[] { 0, 12, 20, 30, 40, 50, 60, 70, 80, 90 })
             opacity.DropDownItems.Add(Item(n + " %", () => { settings.Opacity = (100 - n) / 100d; Save(); },
                 Math.Round((1 - settings.Opacity) * 100) == n));
         appearance.DropDownItems.Add(opacity);
-        appearance.DropDownItems.Add(Item("Фон по обложке", () => { settings.AutoColor = !settings.AutoColor; Save(); }, settings.AutoColor));
-        var colors = new ToolStripMenuItem("Цвет фона");
+        appearance.DropDownItems.Add(Item(Lang.Get("Auto"), () => { settings.AutoColor = !settings.AutoColor; Save(); }, settings.AutoColor));
+        var colors = new ToolStripMenuItem(Lang.Get("Color"));
         foreach (var (name, hex) in Settings.Colors)
-            colors.DropDownItems.Add(Item(name, () => { settings.AutoColor = false; settings.BackgroundColor = hex; Save(); }, !settings.AutoColor && settings.BackgroundColor == hex));
-        colors.DropDownItems.Add(Item("Другой цвет…", () =>
+            colors.DropDownItems.Add(Item(Lang.Get(name), () => { settings.AutoColor = false; settings.BackgroundColor = hex; Save(); }, !settings.AutoColor && settings.BackgroundColor == hex));
+        colors.DropDownItems.Add(Item(Lang.Get("Custom"), () =>
         {
             using var picker = new ColorDialog { Color = ColorTranslator.FromHtml(settings.BackgroundColor), FullOpen = true };
             if (picker.ShowDialog() != DialogResult.OK) return;
@@ -120,16 +127,16 @@ internal sealed class Tray : IDisposable
             Save();
         }));
         appearance.DropDownItems.Add(colors);
-        appearance.DropDownItems.Add(Item("Сбросить цвет и прозрачность", () =>
+        appearance.DropDownItems.Add(Item(Lang.Get("ResetTheme"), () =>
         {
             settings.AutoColor = false;
             settings.BackgroundColor = Settings.DefaultColor;
             settings.Opacity = .88;
             Save();
         }));
-        appearance.DropDownItems.Add(Item("Вернуть в центр сверху", () => { settings.X = settings.Y = null; Save(); }));
+        appearance.DropDownItems.Add(Item(Lang.Get("Recenter"), () => { settings.X = settings.Y = null; Save(); }));
         items.Add(new ToolStripSeparator());
-        items.Add(Item("Закрыть Overspot и Spotify", exit));
+        items.Add(Item(Lang.Get("Quit"), exit));
     }
     public void Dispose()
     {

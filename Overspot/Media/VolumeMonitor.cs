@@ -72,7 +72,7 @@ internal sealed class VolumeMonitor
                 }
                 if (visible && !pending.IsWrite)
                 {
-                    if (change.IsWrite && result == null) warn("Микшер Spotify недоступен");
+                    if (change.IsWrite && result == null) warn(Lang.Get("MixerError"));
                     display(result);
                 }
                 // During a drag, only send the most recent position to Windows.

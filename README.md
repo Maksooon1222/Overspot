@@ -1,94 +1,105 @@
-# Overspot 0.5.2
+# Overspot 0.9.2
 
-**English** • [Русский](README.ru.md)
+[Настройка Spotify на русском и английском / Spotify setup in English and Russian](Overspot-0.9.2-Spotify-RU-EN.md)
 
-Overspot is an unofficial, floating Windows controller for the Spotify desktop app. Play, pause, skip, seek, and adjust Spotify’s local volume without switching windows.
+Компактный пульт для настольного Spotify поверх обычных окон Windows. Сборка для x64 использует Windows 10 с API версии 1809 или новее и Windows 11. В автономную поставку включён .NET Desktop Runtime. Воспроизведение и громкость работают через Windows. Только для избранного и плейлистов нужен вход через Spotify Web API.
 
-[Download Overspot for Windows x64](https://github.com/Maksooon1222/Overspot/releases/tag/v0.5.2)
+## Обновление с предыдущих версий
 
-## Requirements
+Полностью закройте текущую версию Overspot через меню в трее. При выходе Overspot может также закрыть настольный Spotify. Распакуйте новую версию в прежнюю папку с заменой исполняемого файла. Позиция, масштаб, сочетание клавиш и остальные настройки сохранятся. Если оставить предыдущий процесс в трее, повторный запуск покажет старую версию.
 
-- Windows 10 version 1809 or later, or Windows 11 (x64).
-- The Spotify desktop app. Spotify in your browser is not supported.
-- The .NET Desktop Runtime is bundled. Overspot does not require administrator rights, Spotify credentials, OAuth, or the Spotify Web API.
+## Быстрый запуск
 
-## Quick start
+1. Распакуйте архив в постоянную папку, например в «Документы» → Overspot. Откройте `Overspot.exe`. Установка и права администратора не нужны. Сборка без цифровой подписи. Контрольная сумма файла находится в `SHA256.txt`.
+2. Вверху экрана появится островок. Если Spotify закрыт, нажмите кнопку с его логотипом. Начните воспроизведение в настольном клиенте.
+3. Нажмите обложку или название для раскрытия. Для перемещения тяните за ту же область. В раскрытом виде щелчок по фону, обложке или тексту оставляет карточку открытой. Сверните её стрелкой вверх справа или через меню.
 
-1. Under **Assets** on the release page, download `Overspot-0.5.2-win-x64.zip`. The files labeled **Source code** are not the Windows build.
-2. Extract the ZIP to a folder you want to keep, then run `Overspot.exe`. The executable is unsigned. `SHA256.txt` contains its checksum.
-3. The island appears near the top of your screen. Start a track in the Spotify desktop app, or use the Spotify logo in Overspot to open it.
-4. Click the cover or title to expand the island. Drag the same area to move it. Click the up arrow to collapse it. Clicking the background, artwork, or text while expanded does not collapse it.
-
-## Updating an existing copy
-
-Quit Overspot completely from its system tray menu before replacing the executable. Quitting versions 0.5.0 and 0.6.0 can also close Spotify. Extract the new build into the previous folder and replace the executable. Your position, scale, shortcut, and other settings are stored separately and remain intact. If the old process is still running in the tray, launching again can bring up the old version.
-
-## Controls
-
-In-app menu names are shown in Russian where useful so you can find them in the current build.
-
-| Action | What to do |
+| Действие | Как выполнить |
 |---|---|
-| Hide or show Overspot | Press `Ctrl + Alt + O` or click the tray icon. The `−` button hides the overlay. |
-| Open settings | Right-click the island or its system tray icon. |
-| Open or minimize Spotify | Click the Spotify logo to launch or focus the desktop app. Click it again to minimize the active Spotify window. |
-| Adjust or mute Spotify | Use the volume slider below the playback buttons. Click the speaker icon to mute or unmute. |
-| Open the color and opacity panel | In the expanded card, click the half-filled circle to the left of `−`. Click it again to close the panel. |
-| Match the artwork color | In the palette, choose **Фон по обложке**. |
-| Pick a custom color | Right-click → **Оформление → Цвет фона → Другой цвет…**. |
-| Read a long title | Hover over the text. |
-| Seek | Drag the white dot above the playback buttons and release at the time you want. |
-| Control playback from the tray | Right-click the system tray icon and choose an available command. |
-| Change the show/hide shortcut | Use **Показать или скрыть** and choose another shortcut if the current key combination is taken. |
-| Change scale, opacity, or animations | Open **Оформление**. |
-| Change the startup mode or start with Windows | Open **При запуске**. Compact mode is the default; automatic startup is off by default. |
-| Recover a misplaced overlay | Restart Overspot, or choose **Оформление → Вернуть в центр сверху** and show it from the tray. |
-| Quit Overspot and Spotify | Click `×` or choose **Закрыть Overspot и Spotify**. |
+| Свернуть на панель задач | Нажмите «−» в раскрытом островке. Для восстановления щёлкните по значку Overspot на панели задач |
+| Скрыть или вернуть | Ctrl + Alt + O или щелчок на значке в трее |
+| Любимые треки | Нажмите «+» справа от кнопки следующего трека в любом режиме. После сохранения откроется меню плейлистов |
+| Добавить в плейлисты | Нажмите зелёную галочку или щёлкните правой кнопкой по «+» |
+| Настроить | Правая кнопка мыши на островке или значке в трее |
+| Открыть или свернуть Spotify | Логотип запускает Spotify, сворачивает видимое окно или восстанавливает свёрнутое. Фокус ввода не важен |
+| Громкость Spotify | Ползунок под кнопками воспроизведения. Значок динамика выключает и возвращает звук |
+| Цвет и прозрачность | Нажмите полузакрашенный круг слева от «−» в раскрытой карточке. Повторное нажатие скроет палитру |
+| Автоматический цвет | Полузакрашенный круг → «Фон по обложке» |
+| Произвольный цвет | Правая кнопка мыши → «Оформление» → «Цвет фона» → «Другой цвет…» |
+| Прочитать длинное название | Навести курсор на текст |
+| Перемотать | Потяните белую точку над кнопками воспроизведения. Отпустите на нужном времени |
+| Управлять в фоне | Открыть меню в трее и выбрать доступную команду |
+| Сменить сочетание | Пункт «Показать или скрыть». Если сочетание занято, выберите другое |
+| Настроить масштаб, прозрачность и анимации | Подменю «Оформление» |
+| Задать режим и автозапуск | Подменю «При запуске». По умолчанию выбран компактный режим, автозапуск выключен |
+| Вернуть потерянное окно | Повторно запустить приложение или выбрать «Оформление» → «Вернуть в центр сверху» и показать через трей |
+| Выйти полностью | Крестик справа вверху или «Закрыть Overspot и Spotify» в меню |
 
-### Closing and minimizing
+### Язык и подключение Spotify
 
-`×` closes both Overspot and the local Spotify app, even if Spotify was started separately. Overspot first requests a normal window close. If the same Spotify process is still in the tray after 2.5 seconds with no visible main window, Overspot attempts to terminate it. If it cannot identify the window or lacks permission, Spotify may stay open. Use `−` to hide Overspot and keep the music playing. The up arrow returns to compact mode.
+При первом запуске используется English (US). Раскройте островок, нажмите полузакрашенный круг и выберите один из пяти флагов в строке Language / Язык. Доступны English (US), Русский, Español, Français и Italiano. Выбор сохраняется автоматически.
 
-### Sliders and seeking
+Подключение можно пропустить. Для личного проекта откройте меню в трее → «Подключить Spotify Web API…» или нажмите «+» во время воспроизведения. Откроется пошаговая инструкция. Адрес возврата — `http://127.0.0.1:43821/callback`. Вводите только Client ID. Вход и разрешения оформляются в браузере.
 
-Click any point on the volume or opacity scale and keep dragging without releasing the mouse. Dragging beyond the ends stops at the minimum or maximum.
+После добавления песни в избранное появится галочка и список ваших и совместных плейлистов. В меню нажимайте только на значки справа. Плюс добавляет трек, галочка удаляет его одним нажатием. Кнопка «Готово» закрывает меню. На самом островке галочка открывает список.
 
-During playback the seek bar updates about every 33 ms and the time display shows whole seconds. Overspot estimates the time locally between Spotify updates, defaults to 1× if no speed is reported, and smooths small corrections. The display stops advancing when paused.
+В [двуязычной инструкции](Overspot-0.9.2-Spotify-RU-EN.md) описаны подключение, отключение, сроки обновления состояния, права, ограничения Personal и условия публичного распространения интеграции.
 
-Drag the white dot or start anywhere on the seek bar. A preview time appears on the left; the seek command is sent when you release. If the track changes mid-drag, the seek is canceled. A bar without a white dot is read-only: Spotify has not allowed seeking or has not provided a usable range.
+### Управление окнами
 
-### Music indicator
+Крестик закрывает и оверлей, и локальный клиент Spotify, даже если вы запустили Spotify отдельно. Сначала Overspot отправляет окну обычный запрос на закрытие. Если через 2,5 секунды тот же процесс Spotify остался в трее без видимого главного окна, Overspot завершает его принудительно. При невозможности определить окно или получить нужные права Spotify может остаться запущенным. Чтобы оставить музыку играть, нажмите «−». Стрелка вверх возвращает компактный островок.
 
-The four bars next to the artist in compact mode respond to Spotify’s audio level in Windows. Overspot does not record audio. The bars turn into a pause icon when paused. The cover and background stay still. Buttons press in and spring back slightly. Turning off **Оформление → Анимации** disables that feedback and the music indicator animation.
+### Ползунки
 
-### Windows volume
+Для громкости и прозрачности можно сразу нажать на нужное место шкалы, например на 70 %, и продолжить тянуть с зажатой кнопкой мыши. Если выйти за границу шкалы, значение остановится на минимуме или максимуме. Отпустите кнопку, чтобы закончить настройку.
 
-The 0–100% slider changes Spotify’s local Windows audio session through Core Audio, not Spotify’s own slider, the master volume, other apps, or remote Spotify Connect devices. Muting with the speaker button or the Windows mixer dims and disables the slider until you unmute. Setting the slider to 0% without muting does not disable it.
+### Перемотка
 
-If the slider is missing, start a track in Spotify on this PC and leave the island expanded for a couple of seconds. Overspot hides volume control when it cannot identify a suitable session, when several inactive outputs are ambiguous, or when multiple processes share a session.
+Во время воспроизведения полоса обновляется примерно раз в 33 мс, а счётчик показывает целые секунды. Между сообщениями Spotify время отсчитывается локально. Если клиент не передал скорость, используется обычная скорость 1×. Небольшие расхождения сглаживаются автоматически. На паузе отсчёт останавливается.
 
-### Appearance
+Начните перетаскивание с белой точки или с любого места полосы. Слева под ползунком отображается выбранное время. При отпускании Overspot отправит команду Spotify. Если в процессе трек сменится, перемотка отменится. Шкала без белой точки показывает позицию в режиме чтения. Так происходит, когда Spotify не разрешает перемотку или не сообщает доступный диапазон.
 
-Enable **Фон по обложке** in the palette or **Оформление** menu to match the artwork. Overspot extracts the main color locally, darkens it for readability, and blends to it when the track changes. Different tracks using the same artwork have the same color. With animations off, the color changes immediately.
+### Индикатор музыки
 
-Artwork colors are off by default. If artwork is missing or the option is turned off, the manually selected color returns. Picking another color or resetting appearance turns off artwork colors. Opacity is independent.
+Четыре полоски рядом с исполнителем в компактном режиме реагируют на громкость Spotify в Windows. Звук не записывается. На паузе вместо полосок виден значок паузы. Обложка и фон остаются неподвижными.
 
-There are eight built-in colors. Graphite has a subtle artwork tint. Opacity ranges from 0 to 90% and affects only the background. Text, cover art, and controls stay bright. Changes are applied immediately and saved locally. The circular reset arrow restores graphite at 12%.
+При нажатии кнопки слегка сжимаются и пружинят при отпускании. Пункт «Оформление» → «Анимации» отключает и этот эффект, и реакцию на музыку.
 
-## Troubleshooting
+### Громкость в Windows
 
-- **No music or cover:** Start a track in the Spotify desktop app. A browser tab is not a supported Spotify session, and other apps do not receive Spotify commands. If access to Windows’ media session is lost temporarily, Overspot retries after 10 seconds. A musical note replaces missing artwork.
-- **A button or the timeline is unavailable:** The controls reflect what the current Spotify session supports. Seeking requires `IsPlaybackPositionEnabled` and a usable time range. The timeline is hidden when the duration is unknown.
-- **The overlay is not visible in a game:** It sits above ordinary Windows windows. Visibility on the Windows secure desktop or over exclusive fullscreen games is not guaranteed. The translucent look does not use desktop blur.
+Регулятор 0–100 % управляет локальной аудиосессией Spotify в микшере Windows через Core Audio. Внутренний ползунок Spotify, общая громкость устройства, звук других программ и громкость удалённых устройств Spotify Connect от этого не меняются. При отключении звука кнопкой динамика ползунок становится тусклым и блокируется. Чтобы снова регулировать громкость, нажмите динамик ещё раз. Отключение звука Spotify через микшер Windows также блокирует ползунок. Положение 0 % само по себе ползунок не блокирует.
 
-## Settings and diagnostics
+Регулятор появляется при обнаружении подходящей аудиосессии. Если его нет, запустите трек на этом компьютере в настольном Spotify. Оставьте карточку раскрытой на пару секунд. При неоднозначном выборе между несколькими неактивными выходами и при общей сессии нескольких процессов управление скрывается.
 
-Settings are stored in `%LOCALAPPDATA%\Overspot`. Quit Overspot before editing `settings.json` manually. `Hotkey` accepts a shortcut such as `Ctrl+Shift+F8` using Ctrl, Alt, Shift, Win, and Windows Forms key names. For a nonstandard Spotify installation, set `SpotifyPath`, for example to `"D:\\Apps\\Spotify\\Spotify.exe"` in JSON. This is a fallback; Overspot prefers an open window, the registered Spotify protocol, or the standard installation. There is no startup path picker.
+### Оформление
 
-Errors are written locally to the rotating `overspot.log`. Automatic startup uses the `Overspot` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. If you move the EXE, re-enable automatic startup if you use it. To uninstall, turn off automatic startup, quit Overspot, and remove the application folder. You can also delete the settings folder if you no longer need it.
+В палитре или меню «Оформление» включите «Фон по обложке». При смене трека Overspot локально определяет основной цвет обложки, затемняет его для читаемости текста и плавно меняет градиент. Оттенок может отличаться от цвета в клиенте Spotify. У песен с одной обложкой фон будет одинаковым. Если отключить анимации, цвет сменится сразу.
 
-## Building and verification
+По умолчанию автоматический цвет выключен. Без обложки или при отключении автоматического режима возвращается выбранный вручную цвет. Выбор другого оттенка или сброс оформления отключает автоматический режим. Прозрачность регулируется независимо.
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) for build notes and the `Tests/` directory for the test scripts. The self-contained x64 release was built on Linux. At release, 142 automated logic and layout checks passed and the Windows GUI x64 executable format was verified. Those checks did not include an end-to-end Windows run with Spotify or measure startup speed or memory use. The first launch can take longer while the bundled native .NET libraries are extracted.
+На выбор есть восемь оттенков. У графитового варианта есть лёгкий отблеск обложки. Прозрачность меняется от 0 до 90 % и затрагивает только фон. Надписи, обложка и кнопки сохраняют яркость. Изменения применяются сразу и записываются локально. Круговая стрелка возвращает графитовый фон с прозрачностью 12 %.
 
-Overspot is an independent project and is not affiliated with Spotify.
+### Если нет музыки или обложки
+
+Системная медиасессия зависит от клиента Spotify. При отсутствии сессии проверяется наличие процесса Spotify. Возможны сообщения «Spotify не запущен» и «Нет воспроизведения». Второе также возможно, когда клиент не публикует данные в Windows. Веб-плеер в браузере не выбирается, остальные приложения не получают команды. Если доступ к GSMTC временно потерян, приложение повторяет попытку через 10 секунд. Проверьте настольный клиент и начните трек в нём.
+
+Кнопки отражают разрешения текущей сессии. Отсутствующую обложку заменяет нота. При смене трека край обложки подсвечивается. Время берётся из системной шкалы. Шкала без длительности скрыта. Изменение позиции требует флага `IsPlaybackPositionEnabled` и допустимого диапазона.
+
+«Стекло» нарисовано полупрозрачными слоями, светлой кромкой и оттенком обложки. Размытие рабочего стола не применяется. Поверх защищённого рабочего стола Windows или игры в эксклюзивном полноэкранном режиме видимость не гарантируется.
+
+### Настройки и диагностика
+
+Файлы находятся в `%LOCALAPPDATA%\Overspot`. Для ручной правки сначала полностью закройте приложение. В `settings.json` можно задать свойство `Hotkey`, например `Ctrl+Shift+F8`. Доступны модификаторы Ctrl, Alt, Shift, Win и имена клавиш Windows Forms. Для нестандартной установки Spotify можно задать свойство `SpotifyPath` со значением `"D:\\Apps\\Spotify\\Spotify.exe"`. Это резервный путь. Приоритет имеют уже открытое окно, зарегистрированный протокол и стандартная установка. Диалог выбора пути при запуске отсутствует.
+
+Ошибки записываются локально в `overspot.log` с ротацией. Автозапуск хранится в ключе текущего пользователя `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` под именем `Overspot`. После переноса файла включите автозапуск заново, если используете его. Для удаления выключите автозапуск, закройте программу, удалите её папку и при желании папку настроек.
+
+## Статус проверки
+
+В Linux собрана автономная версия Windows x64. Пройдено 228 проверок логики, разметки и обмена данными с имитацией ответов Spotify. При проверке OAuth использовался локальный адрес возврата. Геометрия рассчитана для 4 разрешений, 6 значений DPI и 8 масштабов. Ручная приёмка в Windows и вход в настоящий Spotify не проводились. Скрипт Windows и дополнительные сценарии находятся в архиве исходников.
+
+## English quick start
+
+Extract the Windows x64 archive, exit the previous instance from the tray, and start `Overspot.exe`. English (US) is the default. Change languages in the appearance panel. Play a song in the Spotify desktop app. Click the cover to expand and drag the island to move it. Use the up arrow to collapse, the minus to minimize to the taskbar and Ctrl + Alt + O to hide or show the overlay. The close button also closes Spotify. The build is unsigned.
+
+[Connect Spotify for Liked Songs and playlists](Overspot-0.9.2-Spotify-RU-EN.md#en). This optional feature requires authorization. Basic playback uses Windows media controls and does not require Web API setup.
+

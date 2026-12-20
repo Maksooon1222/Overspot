@@ -31,7 +31,8 @@ public partial class Island : Window
 
     internal bool IsExpanded { get; private set; }
     internal event Action<Command, double>? TransportRequested;
-    internal event Action? HideRequested, ContextRequested;
+    internal event Action? ContextRequested;
+    internal bool Presented => IsVisible && WindowState != WindowState.Minimized;
     private bool Motion => settings.Animations && SystemParameters.ClientAreaAnimation;
 
     internal Island(Settings settings)
@@ -39,9 +40,11 @@ public partial class Island : Window
         this.settings = settings;
         mixer = new VolumeMonitor(DisplayMixer, Notify);
         InitializeComponent();
+        InitLibrary();
         InitControls();
         InitScrub();
         InitMotion();
+        HighlightLanguage();
         artGrace.Tick += (_, _) =>
         {
             artGrace.Stop();
@@ -53,10 +56,57 @@ public partial class Island : Window
         notice.Tick += (_, _) => { notice.Stop(); Notice.Visibility = Visibility.Collapsed; };
         marker.Tick += (_, _) => { marker.Stop(); Cover.BorderBrush = (Brush)FindResource("coverRim"); };
         progress.Tick += (_, _) => UpdateProgress();
-        IsVisibleChanged += (_, _) => { SyncBars(); ScheduleProgress(); mixer.Show(IsVisible && IsExpanded); };
+        IsVisibleChanged += (_, _) => VisibilityChanged();
+        StateChanged += (_, _) =>
+        {
+            VisibilityChanged();
+            if (Presented) Dispatcher.InvokeAsync(() => Reposition(), DispatcherPriority.Loaded);
+        };
         DpiChanged += (_, _) => Dispatcher.InvokeAsync(() => Reposition(), DispatcherPriority.Loaded);
         LostMouseCapture += (_, _) => FinishDrag();
         ApplySettings();
+    }
+
+    private void PickLanguage(object sender, RoutedEventArgs e) => SetLanguage(CodeFor((Button)sender));
+
+    private string CodeFor(Button flag) => flag == RUFlag ? "ru" : flag == ESFlag ? "es" : flag == FRFlag ? "fr" : flag == ITFlag ? "it" : "en";
+
+    private void HighlightLanguage()
+    {
+        foreach (var flag in new[] { USFlag, RUFlag, ESFlag, FRFlag, ITFlag })
+        {
+            bool selected = CodeFor(flag) == settings.Locale;
+            flag.BorderBrush = selected ? Brushes.White : Brushes.Transparent;
+            flag.Background = selected ? Solid("#54FFFFFF") : Brushes.Transparent;
+        }
+    }
+
+    private void SetLanguage(string language)
+    {
+        if (language == settings.Locale) return;
+        settings.Language = language;
+        settings.English = language != "ru";
+        CloseLists();
+        App.Translate(language);
+        HighlightLanguage();
+        notice.Stop();
+        Notice.Visibility = Visibility.Collapsed;
+        for (int i = 0; i < Swatches.Children.Count; i++)
+            ((Button)Swatches.Children[i]).ToolTip = Lang.Get(Settings.Colors[i].Name);
+        ShowMute(muted);
+        RefreshSwitch();
+        PaintLibrary();
+        Render(model);
+        if (!settings.Save()) Notify(Lang.Get("SettingsError"));
+    }
+
+    private void VisibilityChanged()
+    {
+        if (!Presented) ResetMinimize();
+        SyncBars();
+        ScheduleProgress();
+        mixer.Show(Presented && IsExpanded);
+        RefreshLibrary();
     }
 
     internal void Attach(nint hwnd)
@@ -67,7 +117,7 @@ public partial class Island : Window
 
     internal void Reposition(bool remember = false)
     {
-        if (position == null) return;
+        if (position == null || WindowState == WindowState.Minimized) return;
         var zoom = position.Update(settings.Scale, Shell.Height, remember);
         if (Math.Abs(Zoom.ScaleX - zoom) > .00001) Zoom.ScaleX = Zoom.ScaleY = zoom;
     }
@@ -93,8 +143,9 @@ public partial class Island : Window
     internal void Expand(bool expanded, bool animate = true)
     {
         IsExpanded = expanded;
+        if (ListsPopup.IsOpen) CloseLists();
         SyncBars();
-        mixer.Show(expanded && IsVisible);
+        mixer.Show(expanded && Presented);
         double to = expanded ? 1 : 0;
         double from = (double)GetValue(RevealProperty);
         SetValue(RevealProperty, to);
@@ -174,17 +225,19 @@ public partial class Island : Window
         }
         var shape = (Geometry)FindResource(next.Playing ? "pause" : "play");
         GlyphSmall.Data = GlyphLarge.Data = shape;
-        PlaySmall.ToolTip = PlayLarge.ToolTip = next.Playing ? "Пауза" : "Воспроизвести";
+        PlaySmall.ToolTip = PlayLarge.ToolTip = next.Playing ? Lang.Get("Pause") : Lang.Get("Play");
         PrevSmall.IsEnabled = PrevLarge.IsEnabled = next.Allows(Command.Previous);
         PlaySmall.IsEnabled = PlayLarge.IsEnabled = next.Allows(Command.PlayPause);
         NextSmall.IsEnabled = NextLarge.IsEnabled = next.Allows(Command.Next);
-        bool hasControls = PrevSmall.IsEnabled || PlaySmall.IsEnabled || NextSmall.IsEnabled;
+        bool hasControls = (next.State is State.Playing or State.Paused && next.Track.HasText) || PrevSmall.IsEnabled || PlaySmall.IsEnabled || NextSmall.IsEnabled;
         CompactControls.Visibility = Transport.Visibility = hasControls ? Visibility.Visible : Visibility.Collapsed;
         LaunchSmall.Visibility = hasControls ? Visibility.Collapsed : Visibility.Visible;
 
+        RefreshLibrary();
         bool showTime = next.Time is { Valid: true };
         TimelinePanel.Visibility = showTime ? Visibility.Visible : Visibility.Collapsed;
         Canvas.SetTop(Transport, showTime ? 225 : 184);
+
         UpdateRows();
         ScheduleProgress();
     }
@@ -217,7 +270,7 @@ public partial class Island : Window
 
     private void PointerDown(object sender, MouseButtonEventArgs e)
     {
-        if (position == null || VolumeSlider.IsMouseOver || Transparency.IsMouseOver || ProgressArea.IsMouseOver || (muted && VolumeRow.IsMouseOver)) return;
+        if (PlaylistPanel.IsMouseOver || position == null || VolumeSlider.IsMouseOver || Transparency.IsMouseOver || ProgressArea.IsMouseOver || (muted && VolumeRow.IsMouseOver)) return;
         origin = position.Actual;
         downAt = CursorPosition.Position;
         dragging = false;
@@ -254,12 +307,13 @@ public partial class Island : Window
     private void Previous(object sender, RoutedEventArgs e) => TransportRequested?.Invoke(Command.Previous, 0);
     private void PlayPause(object sender, RoutedEventArgs e) => TransportRequested?.Invoke(Command.PlayPause, 0);
     private void Next(object sender, RoutedEventArgs e) => TransportRequested?.Invoke(Command.Next, 0);
-    private void HideIsland(object sender, RoutedEventArgs e) => HideRequested?.Invoke();
+    private void HideIsland(object sender, RoutedEventArgs e) 
+    { if (!AnimateMinimize()) WindowState = WindowState.Minimized; }
     private void Collapse(object sender, RoutedEventArgs e) => Expand(false);
     private void ExitIsland(object sender, RoutedEventArgs e) => Close();
     private void OpenSpotify(object sender, RoutedEventArgs e)
     {
         if (!WindowsShell.OpenSpotify(settings.SpotifyPath, toggle: true))
-            Notify("Не удалось открыть Spotify");
+            Notify(Lang.Get("OpenError"));
     }
 }

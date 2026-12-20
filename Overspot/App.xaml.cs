@@ -18,6 +18,12 @@ public partial class App : Application
     private bool locked, visible, ready, exiting;
     private static readonly uint Wake = RegisterWindowMessage("Overspot.Show.66C77DDE");
 
+    internal static void Translate(string language)
+    {
+        Lang.Code = language;
+        foreach (var key in Lang.Keys) Current.Resources["ui." + key] = Lang.Get(key);
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -31,14 +37,15 @@ public partial class App : Application
         try
         {
             var settings = Settings.Load();
+            Translate(settings.Locale);
             settings.RunAtLogin = WindowsShell.LoginEnabled();
             island = new Island(settings);
             MainWindow = island;
             var hwnd = new WindowInteropHelper(island).EnsureHandle();
             source = HwndSource.FromHwnd(hwnd);
             source?.AddHook(Messages);
-            // WS_EX_TOOLWINDOW and WS_EX_NOACTIVATE keep focus in the user's app.
-            SetWindowLong(hwnd, -20, GetWindowLong(hwnd, -20) | 0x80 | 0x08000000);
+            // A regular taskbar window. Suppress activation only for clicks inside the overlay.
+            SetWindowLong(hwnd, -20, (GetWindowLong(hwnd, -20) & ~0x08000080) | 0x40000);
             island.Attach(hwnd);
             keys = new Hotkeys(hwnd);
             bool registered = keys.Register(settings.Hotkey);
@@ -51,13 +58,12 @@ public partial class App : Application
                 if (tray != null) tray.Model = snapshot;
             }, message =>
             {
-                if (island.IsVisible) island.Notify(message);
+                if (island.Presented) island.Notify(message);
                 else tray?.Alert(message);
             });
             tray = new Tray(settings, island, keys, Toggle, island.Close, cmd => media.Execute(cmd));
             island.TransportRequested += media.Execute;
             media.SeekRejected += island.CancelRejectedSeek;
-            island.HideRequested += Toggle;
             island.ContextRequested += tray.ShowMenu;
             island.Closed += async (_, _) =>
             {
@@ -75,7 +81,7 @@ public partial class App : Application
                 }
                 finally { Shutdown(); }
             };
-            if (!registered) tray.Alert("Горячая клавиша недоступна. Выберите другую в меню значка Overspot.");
+            if (!registered) tray.Alert(Lang.Get("ShortcutUnavailable"));
             SystemEvents.SessionSwitch += OnSessionSwitch;
             SystemEvents.PowerModeChanged += OnPower;
             SystemEvents.DisplaySettingsChanged += OnDisplay;
@@ -86,20 +92,25 @@ public partial class App : Application
         catch (Exception ex)
         {
             Log.Error("startup", ex);
-            MessageBox.Show("Не удалось запустить Overspot. Журнал в %LOCALAPPDATA%\\Overspot.", "Overspot",
+            MessageBox.Show(Lang.Get("StartupError"), "Overspot",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
     }
 
-    private void Toggle() { visible = !visible; ApplyVisibility(); }
-    private void ApplyVisibility()
+    private void Toggle()
+    {
+        visible = !island.Presented;
+        ApplyVisibility(restore: true);
+    }
+    private void ApplyVisibility(bool restore = false)
     {
         if (exiting) return;
         if (visible && !locked)
         {
             island.Reposition();
-            island.Show();
+            if (!island.IsVisible) island.Show();
+            if (restore && island.WindowState == WindowState.Minimized) island.WindowState = WindowState.Normal;
             island.Reposition();
         }
         else island.Hide();
@@ -108,13 +119,20 @@ public partial class App : Application
     private nint Messages(nint hwnd, int msg, nint wParam, nint lParam, ref bool handled)
     {
         if (exiting) return 0;
+        if (msg == 0x112 && (wParam.ToInt64() & 0xfff0) == 0xf020 && island.AnimateMinimize())
+        { handled = true; return 0; }
+        if (msg == 0x0021 && island.Presented) // WM_MOUSEACTIVATE
+        {
+            handled = true;
+            return 3; // MA_NOACTIVATE leaves keyboard input with the foreground game.
+        }
         if (msg == 0x0312 && keys?.Matches(wParam) == true)
         {
             handled = true;
             Dispatcher.InvokeAsync(Toggle);
         }
         else if (Wake != 0 && msg == Wake)
-            Dispatcher.InvokeAsync(() => { visible = true; ApplyVisibility(); });
+            Dispatcher.InvokeAsync(() => { visible = true; ApplyVisibility(restore: true); });
         else if (msg is 0x007e or 0x001a)
             Dispatcher.InvokeAsync(() => island.Reposition());
         return 0;

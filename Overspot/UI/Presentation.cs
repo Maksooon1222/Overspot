@@ -6,22 +6,22 @@ internal readonly record struct Presentation(string Status, string Title, string
     {
         string status = state switch
         {
-            State.Playing => "Сейчас играет",
-            State.Paused => "На паузе",
-            State.Stopped => "Остановлено",
-            State.Busy => "Смена трека…",
-            State.Connecting => "Подключение…",
-            State.Offline => "Spotify не запущен",
-            State.Idle => "Нет воспроизведения",
-            _ => "Сессия недоступна"
+            State.Playing => Lang.Get("Playing"),
+            State.Paused => Lang.Get("Paused"),
+            State.Stopped => Lang.Get("Stopped"),
+            State.Busy => Lang.Get("Changing"),
+            State.Connecting => Lang.Get("Connecting"),
+            State.Offline => Lang.Get("Offline"),
+            State.Idle => Lang.Get("Idle"),
+            _ => Lang.Get("SessionError")
         };
         bool empty = title == "" && artist == "" && state is not (State.Playing or State.Paused);
-        return new(status, title != "" ? title : empty ? "Spotify" : "Без названия",
+        return new(status, title != "" ? title : empty ? (state is State.Offline or State.Connecting ? "Overspot" : "Spotify") : Lang.Get("Untitled"),
             artist != "" ? artist : status, showArtist || empty);
     }
 
     internal static bool OpenOnClick(bool expanded, bool click) => click && !expanded;
 
     internal static double Height(bool controls, bool timeline, bool volume = false, bool editing = false) =>
-        (controls ? (timeline ? 300 : 260) : (timeline ? 240 : 192)) + (volume ? 36 : 0) + (editing ? 132 : 0);
+        (controls ? (timeline ? 300 : 260) : (timeline ? 240 : 192)) + (volume ? 36 : 0) + (editing ? 172 : 0);
 }

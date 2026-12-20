@@ -44,7 +44,7 @@ public partial class Island
 
     private void ScheduleProgress()
     {
-        bool visible = IsVisible && IsExpanded && model.Time != null;
+        bool visible = Presented && IsExpanded && model.Time != null;
         progress.IsEnabled = visible && model.Playing;
         if (!visible || !CanSeek || previewSource != null &&
             (previewSource.Duration != model.Time!.Duration || previewSource.Start != model.Time.Start))
@@ -53,7 +53,7 @@ public partial class Island
         SeekSlider.Visibility = CanSeek ? Visibility.Visible : Visibility.Collapsed;
         ReadOnlyProgress.Visibility = CanSeek ? Visibility.Collapsed : Visibility.Visible;
         ProgressArea.Cursor = CanSeek ? Cursors.Hand : Cursors.Arrow;
-        ProgressArea.ToolTip = CanSeek ? "Перетащите для перемотки" : null;
+        ProgressArea.ToolTip = CanSeek ? Lang.Get("Seek") : null;
         Duration.Text = Timeline.Format(model.Time!.Duration);
         UpdateProgress();
     }

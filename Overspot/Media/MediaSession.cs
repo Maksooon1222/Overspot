@@ -194,12 +194,12 @@ internal sealed class MediaSession(Dispatcher dispatcher, Action<Snapshot> rende
         {
             sent = await Playback.Send(target, command, fraction);
             if (!sent && target == session && !disposed)
-                warn("Spotify отклонил команду");
+                warn(Lang.Get("CommandRejected"));
         }
         catch (Exception e)
         {
             Log.Error("transport", e);
-            if (!disposed) warn("Команда недоступна");
+            if (!disposed) warn(Lang.Get("UnavailableCommand"));
         }
         finally
         {

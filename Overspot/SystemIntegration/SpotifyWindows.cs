@@ -10,7 +10,6 @@ namespace Overspot;
 
 internal static class SpotifyWindows
 {
-    private static nint lastShown;
     private readonly record struct Window(nint Handle, int Pid);
 
     // MainWindowHandle omits tray-hidden windows. Include only unowned, substantial
@@ -62,17 +61,12 @@ internal static class SpotifyWindows
         var window = Find(false);
         var h = window.Handle;
         if (h == 0 || !OwnsWindow(window)) return false;
-        GetWindowThreadProcessId(GetForegroundWindow(), out int foreground);
-        bool front = foreground == window.Pid || (foreground == Environment.ProcessId && lastShown == h);
         bool iconic = IsIconic(h);
-        if (WindowRules.Minimize(toggle, front, iconic))
-        {
-            lastShown = 0;
-            return ShowWindowAsync(h, 6); // SW_MINIMIZE
-        }
-        lastShown = h;
-        if (iconic) ShowWindowAsync(h, 9); // SW_RESTORE
-        return SetForegroundWindow(h);
+        // The overlay or a game can own the foreground even with Spotify fully visible.
+        if (WindowRules.Minimize(toggle, IsWindowVisible(h), iconic))
+            return ShowWindowAsync(h, 6);
+        bool restored = iconic && ShowWindowAsync(h, 9);
+        return SetForegroundWindow(h) || restored;
     }
 
     internal static async Task CloseAsync()
@@ -114,7 +108,6 @@ internal static class SpotifyWindows
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(nint hwnd, StringBuilder name, int size);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint hwnd, out int pid);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint hwnd);
-    [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
     [DllImport("user32.dll")] private static extern bool IsIconic(nint h);
     [DllImport("user32.dll")] private static extern bool ShowWindowAsync(nint h, int cmd);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(nint h);

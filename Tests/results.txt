@@ -131,8 +131,8 @@ OK press at 70 then drag to 30: transparency
 OK clamp captured pointer outside: transparency
 OK all integer values reachable: transparency
 OK invalid rail geometry
-OK repeat logo click minimizes foreground player
-OK first logo click raises background player
+OK visible Spotify minimizes even when Overspot has focus
+OK hidden player must be restored
 OK minimized player is restored
 OK tray open command never minimizes
 OK filter non-player window classes
@@ -140,4 +140,90 @@ OK tray-hidden Spotify fallback
 OK do not force exit with a visible player or prompt
 OK no exit fallback for other executables or unknown paths
 OK pause/resume with a changed timestamp and unchanged position
-142 checks passed
+OK taskbar window can minimize
+OK both island sizes include playlist actions
+OK optical note alignment
+OK callback ignores different state and path
+OK loopback handles browser redirect without leaking code
+OK authorization declined
+OK GSMTC artists match Spotify
+OK reject stale track metadata
+OK exclude local music and podcasts
+OK URI must match track id
+OK refresh on 401 and read liked state
+OK like and unlike use encoded library URI
+OK reopen within 15 seconds without profile or playlist requests
+OK owned and collaborative playlists, pagination and host isolation
+OK no duplicate on page two
+OK selected playlist gets only the requested song
+OK playlist names kept intact, thumbnails restricted to CDN
+OK projection fallback and relinked playlist song
+OK DELETE selected playlist with items body
+OK already removed skips duplicate deletion
+OK permission failure does not confirm removal
+OK read external favorite change to True
+OK read external favorite change to False
+OK new track resolves after stale playback and 204 without waiting for periodic sync
+OK switch cancels pending metadata retry
+OK no write after Spotify 204
+OK no write after Spotify 403
+OK no write after Spotify 429
+OK quota backoff blocks follow-up writes
+OK cancelled write skipped
+OK no network request at startup without an account
+OK disconnected API cannot issue requests
+OK PKCE refresh sends no secret or bearer token
+OK restore, refresh and persist rotated token
+OK reuse unexpired token
+OK use rotated token after restart
+OK retain refresh token when omitted
+OK refresh before access token expiry
+OK revoked token clears local credentials
+OK disconnect prevents a late refresh from restoring credentials
+OK offline read reports failure
+OK 503 never confirms a save
+OK discard in-flight response after track switch
+OK overlapping add suppressed
+OK existing playlist item and snapshot reuse
+OK new playlist version refreshes membership
+OK account switch clears membership cache
+OK fresh versioned check permits one request for add
+OK after mutation invalidate old state and verify again
+OK English on first start and with old preferences
+OK language stored alongside original preferences
+OK all localized XAML references resolve (EN=True)
+OK color names available (EN=True)
+OK startup status (EN=True)
+OK metadata preserved, status localized (EN=True)
+OK all localized XAML references resolve (EN=False)
+OK color names available (EN=False)
+OK startup status (EN=False)
+OK metadata preserved, status localized (EN=False)
+OK flags only in personalization
+OK rightmost save controls follow Next in both layouts
+OK playlist popup independent of main island dimensions
+OK branded topmost main window and no secondary taskbar button
+OK optical center and work areas at 100 % DPI, four resolutions and eight scales
+OK optical center and work areas at 125 % DPI, four resolutions and eight scales
+OK optical center and work areas at 150 % DPI, four resolutions and eight scales
+OK optical center and work areas at 175 % DPI, four resolutions and eight scales
+OK optical center and work areas at 200 % DPI, four resolutions and eight scales
+OK optical center and work areas at 250 % DPI, four resolutions and eight scales
+OK compact title and both control groups have horizontal clearance
+OK startup heading when Spotify is not running
+OK old preferences migrate and default to English
+OK five equally sized flags in one row
+OK en resources, persisted language and XAML keys
+OK en metadata and startup title
+OK ru resources, persisted language and XAML keys
+OK ru metadata and startup title
+OK es resources, persisted language and XAML keys
+OK es metadata and startup title
+OK fr resources, persisted language and XAML keys
+OK fr metadata and startup title
+OK it resources, persisted language and XAML keys
+OK it metadata and startup title
+OK only the saved icon is inside the liked action
+OK smaller glyph inside unchanged hit area
+OK transport controls retain position
+228 checks passed

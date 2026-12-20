@@ -11,15 +11,19 @@ internal sealed class Settings
     public Mode Startup { get; set; }
     public string Hotkey { get; set; } = "Ctrl+Alt+O";
     public bool Animations { get; set; } = true;
+    public bool English { get; set; } = true;
+    public string? Language { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Locale => Language is "en" or "ru" or "fr" or "it" or "es" ? Language : English ? "en" : "ru";
     public bool AutoColor { get; set; }
     public bool ShowArtist { get; set; } = true;
     internal const string DefaultColor = "#11141A";
     internal static readonly (string Name, string Value)[] Colors =
     [
-        ("Графит с оттенком обложки", DefaultColor), ("Чёрный", "#000000"),
-        ("Океан", "#123A68"), ("Индиго", "#3A2869"),
-        ("Изумруд", "#0A493C"), ("Бирюза", "#115669"),
-        ("Вишня", "#6A203D"), ("Янтарь", "#69411C")
+        ("Graphite", DefaultColor), ("Black", "#000000"),
+        ("Ocean", "#123A68"), ("Indigo", "#3A2869"),
+        ("Emerald", "#0A493C"), ("Teal", "#115669"),
+        ("Cherry", "#6A203D"), ("Amber", "#69411C")
     ];
     public string BackgroundColor { get; set; } = DefaultColor;
     public double Opacity { get; set; } = 0.88;

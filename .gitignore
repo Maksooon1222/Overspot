@@ -3,3 +3,10 @@
 publish/
 .vs/
 *.user
+.build/
+*.zip
+**/spotify.dat*
+**/settings.json*
+**/overspot.log*
+**/.env*
+**/*secret*.json
